@@ -3,8 +3,6 @@
 Monthly forecasts of the FOB unit value of Korean cold-rolled and coated steel exported to Türkiye,
 built only from public data, with an honest look at how far the forecasts can be trusted.
 
-> Work in progress: pipeline, backtest and dashboard are done; public deployment comes next.
-
 ## Results (rolling-origin backtest, 2018–2026, 106 forecasts per horizon)
 | | 1 month ahead | 3 months ahead |
 |---|---|---|
