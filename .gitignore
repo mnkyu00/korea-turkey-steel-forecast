@@ -1,0 +1,20 @@
+# secrets
+.env
+
+# data that may not be redistributed (e.g. Investing.com BDI)
+data/raw_private/
+# panel.csv contains BDI columns; panel_public.csv is committed instead
+data/processed/panel.csv
+
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+# editor / AI tool settings
+.idea/
+.claude/
+.agents/

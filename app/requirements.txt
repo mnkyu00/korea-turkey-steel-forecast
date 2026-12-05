@@ -1,0 +1,9 @@
+# Minimal dependencies for Streamlit Community Cloud
+pandas>=2.2
+numpy>=1.26
+pyyaml>=6.0
+scipy>=1.11
+scikit-learn>=1.4
+statsmodels>=0.14
+plotly>=5.20
+streamlit>=1.40

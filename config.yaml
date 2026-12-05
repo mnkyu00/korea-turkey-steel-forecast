@@ -1,0 +1,88 @@
+# Project configuration: one place for paths, product definitions and events.
+# Change the target definition only on purpose (see CLAUDE.md).
+
+period:
+  start: "2010-01"
+  end: "2026-10"          # last month with Korean customs data
+
+paths:
+  raw: data/raw
+  raw_private: data/raw_private   # not committed (redistribution limits)
+  processed: data/processed
+  figures: reports/figures
+
+# HS 6-digit groups built from the 10-digit customs rows (first 6 digits).
+hs_groups:
+  cr:                 # cold-rolled, non-alloy, width >= 600 mm
+    ["720915", "720916", "720917", "720918", "720925", "720926", "720927", "720928", "720990"]
+  coated:             # zinc / aluminium coated (automotive & appliance relevant)
+    ["721030", "721041", "721049", "721061", "721069"]
+  coated_excluded:    # tinplate, lead, chromium, painted, other
+    ["721011", "721012", "721020", "721050", "721070", "721090"]
+  alloy_cold_coated:  # alloy flat-rolled, cold-rolled or coated (may hold automotive AHSS)
+    ["722550", "722591", "722592", "722599"]
+  alloy_hot:
+    ["722530"]
+  hrc:                # hot-rolled coil, non-alloy (comparison / input-cost series)
+    ["720810", "720825", "720826", "720827", "720836", "720837", "720838", "720839"]
+
+# Candidate target series (decided after EDA)
+targets:
+  A_cr_coated: [cr, coated]
+  B_cr_coated_alloy: [cr, coated, alloy_cold_coated]
+
+low_volume_tonnes: 10000   # months below this are flagged (unit value gets noisy)
+
+# Korea export price index items (ECOS, contract-currency basis, 2020=100)
+ecos_items:
+  "3071AA": kr_xpi_steel        # primary steel products
+  "307125AA": kr_xpi_hr_sheet   # hot-rolled sheet
+  "307131AA": kr_xpi_cr         # cold-rolled steel
+
+# Turkiye domestic PPI (EVDS, 2003=100, TRY)
+evds_ppi_series:
+  TP_TUFE1YI_T73: tr_ppi_basic_metals_try
+  TP_TUFE1YI_T74: tr_ppi_iron_steel_try
+  TP_TUFE1YI_T1: tr_ppi_all_try
+
+events:
+  - {date: "2013-05", label: "KR-TR FTA in force", type: policy}
+  - {date: "2018-03", label: "US Section 232 tariffs", type: policy}
+  - {date: "2018-08", label: "Lira crisis", type: macro}
+  - {date: "2020-03", label: "COVID-19", type: demand}
+  - {date: "2022-02", label: "Russia-Ukraine war", type: conflict}
+  - {date: "2022-07", label: "TR AD duty on KR HRC", type: policy}
+  - {date: "2023-02", label: "Turkiye earthquake", type: demand}
+  - {date: "2023-12", label: "Red Sea crisis", type: conflict}
+  - {date: "2024-12", label: "TR AD probe on KR CR/coated", type: policy}
+  - {date: "2026-03", label: "Iran war / Hormuz", type: conflict}   # began 2026-02-28
+  - {date: "2026-06", label: "TR AD duty on KR CR/coated", type: policy}
+
+# ---------------------------------------------------------------------------
+# Modelling (decided 2026-11-30: target A)
+model:
+  target: A_cr_coated            # uv_<target> is the series we forecast
+  horizons: [1, 3]
+  backtest_start: "2018-01"      # first target month evaluated
+  train_starts: ["2010-01", "2015-01"]
+  interval: 0.80                 # central prediction interval
+  min_past_errors: 24            # empirical intervals need this many past errors
+  # Drivers enter as monthly log changes at the forecast origin and two lags before it.
+  # publication_lag = extra months a series is behind Korean customs data at the origin.
+  drivers:
+    core:
+      kr_xpi_hr_sheet: 0         # KR export price index, hot-rolled sheet (ECOS)
+      kr_xpi_cr: 0               # KR export price index, cold-rolled (ECOS)
+      tr_ppi_iron_steel_usd: 0   # TR iron & steel PPI converted to USD (EVDS)
+      iron_ore_usd_t: 1          # IMF monthly price, published one month later
+    extra:                       # freight, energy, FX: tested as an add-on
+      gscpi: 0
+      brent_usd_bbl: 1
+      natgas_eu_usd_mmbtu: 1
+      krw_per_usd: 0
+      try_per_usd: 0
+  shock_periods:                 # target months treated as shock periods in the error breakdown
+    - ["2020-03", "2021-12"]
+    - ["2022-02", "2022-12"]
+    - ["2023-12", "2024-06"]
+    - ["2026-02", "2026-10"]
