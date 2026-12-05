@@ -35,7 +35,3 @@ python -m steelcast.build_dataset
 python -m steelcast.backtest        # ~10 min
 streamlit run app/streamlit_app.py
 ```
-
-## AI use
-Developed with assistance from Claude and Claude Code. Design decisions, data checks and
-interpretation are my own; every step was run and reviewed by me.
